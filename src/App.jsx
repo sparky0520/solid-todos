@@ -1,13 +1,22 @@
-import { createSignal } from "solid-js";
+import { createEffect, createSignal } from "solid-js";
+import { getTodos, saveTodos } from "./lib/save";
 
 export default function App() {
+  const [loading, setLoading] = createSignal(false);
   const [todos, setTodos] = createSignal([]);
   const [newTodo, setNewTodo] = createSignal("");
+
+  createEffect(() => {
+    setLoading(true);
+    setTodos(getTodos());
+    setLoading(false);
+  });
 
   function handleDeleteTodo(i) {
     setTodos((prev) => {
       return prev.filter((todo, index) => index !== i);
     });
+    saveTodos(todos());
   }
 
   function handleCheckTodo(i) {
@@ -16,13 +25,25 @@ export default function App() {
         index === i ? { ...todo, completed: !todo.completed } : todo,
       );
     });
+
+    saveTodos(todos());
   }
 
   function handleNewTodo() {
     setTodos((prev) => {
-      return [{ completed: false, text: newTodo() }, ...prev];
+      if (prev) return [{ completed: false, text: newTodo() }, ...prev];
+      else return [{ completed: false, text: newTodo() }];
     });
     setNewTodo("");
+    saveTodos(todos());
+  }
+
+  if (loading()) {
+    return (
+      <div className="w-full h-screen flex items-center justify-center text-2xl font-semibold">
+        Loading...
+      </div>
+    );
   }
 
   return (
